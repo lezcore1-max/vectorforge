@@ -1,0 +1,47 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+.eggs/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Virtual environments & secrets
+.venv/
+venv/
+env/
+.env
+
+# Datasets, caches & local index bundles (keep outside OneDrive sync)
+data/
+indexes_local/
+*.hdf5
+*.h5
+*.fvecs
+*.ivecs
+*.bvecs
+*.tar.gz
+*.zip
+*.npz
+*.npy
+*.vfindex/
+
+# Keep small benchmark artifacts explicitly if needed
+!results/*.json
+!results/*.csv
+!plots/*.png
+
+# Temp & OS / IDE
+*.tmp
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

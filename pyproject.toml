@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vectorforge"
+version = "0.1.0"
+description = "Vector search engine built from scratch (BruteForce, IVF-Flat, HNSW) with NumPy"
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.11"
+authors = [{ name = "Vansh Sharma" }]
+dependencies = [
+    "numpy>=1.26",
+    "typer>=0.12",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+]
+bench = [
+    "matplotlib>=3.8",
+    "psutil>=5.9",
+    "h5py>=3.10",
+]
+ablation = [
+    "numba>=0.60",
+]
+app = [
+    "sentence-transformers>=3.0",
+]
+
+[project.scripts]
+vectorforge = "vectorforge.cli:app"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
