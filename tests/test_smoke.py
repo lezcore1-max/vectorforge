@@ -1,16 +1,13 @@
-"""Day 1 bootstrap smoke tests for packaging, skeletons, and CLI stubs."""
+"""Smoke tests for packaging, core abstractions, and CLI stubs."""
 
 from __future__ import annotations
 
-import numpy as np
 import pytest
 from typer.testing import CliRunner
 
 import vectorforge
-from vectorforge import metrics
 from vectorforge.cli import app
 from vectorforge.indexes import BaseIndex, SearchResult
-from vectorforge.storage import VectorStore
 
 runner = CliRunner()
 
@@ -32,21 +29,6 @@ def test_search_result_is_frozen() -> None:
     assert hit.metadata == {"year": 2026}
     with pytest.raises(AttributeError):
         hit.score = 0.5  # type: ignore[misc]
-
-
-def test_skeletons_raise_not_implemented() -> None:
-    vec = np.zeros(4, dtype=np.float32)
-    mat = np.zeros((2, 4), dtype=np.float32)
-    store = VectorStore(dim=4, metric="euclidean")
-
-    with pytest.raises(NotImplementedError):
-        store.add("v0", vec)
-    with pytest.raises(NotImplementedError):
-        metrics.cosine_similarity(vec, mat)
-    with pytest.raises(NotImplementedError):
-        metrics.euclidean_distance(vec, mat)
-    with pytest.raises(NotImplementedError):
-        metrics.dot_product(vec, mat)
 
 
 def test_cli_root_help() -> None:
