@@ -1,0 +1,138 @@
+{
+  "system_info": {
+    "timestamp_utc": "2026-12-24T17:04:08.535702+00:00",
+    "git_commit": "cb9b86a",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+    "cpu_count_logical": 16,
+    "python": "3.13.4",
+    "numpy": "2.2.0",
+    "thread_env": {
+      "OMP_NUM_THREADS": "1",
+      "OPENBLAS_NUM_THREADS": "1",
+      "MKL_NUM_THREADS": "1"
+    }
+  },
+  "results": [
+    {
+      "dataset": "synthetic_clustered_64c_1000x128",
+      "n": 1000,
+      "dim": 128,
+      "metric": "euclidean",
+      "k": 10,
+      "n_queries": 100,
+      "warmup": 20,
+      "build_ms": 1.299,
+      "mean_ms": 0.2213,
+      "median_ms": 0.1928,
+      "p95_ms": 0.364,
+      "p99_ms": 0.4537,
+      "qps": 4518.55,
+      "memory_bytes": {
+        "vectors": 512000,
+        "index_overhead": 58064,
+        "total": 570064
+      }
+    },
+    {
+      "dataset": "synthetic_clustered_64c_1000x128",
+      "n": 1000,
+      "dim": 128,
+      "metric": "cosine",
+      "k": 10,
+      "n_queries": 100,
+      "warmup": 20,
+      "build_ms": 0.703,
+      "mean_ms": 0.1522,
+      "median_ms": 0.1103,
+      "p95_ms": 0.1573,
+      "p99_ms": 0.9581,
+      "qps": 6568.96,
+      "memory_bytes": {
+        "vectors": 512000,
+        "index_overhead": 58064,
+        "total": 570064
+      }
+    },
+    {
+      "dataset": "synthetic_clustered_64c_10000x128",
+      "n": 10000,
+      "dim": 128,
+      "metric": "euclidean",
+      "k": 10,
+      "n_queries": 100,
+      "warmup": 20,
+      "build_ms": 8.63,
+      "mean_ms": 4.3216,
+      "median_ms": 3.8434,
+      "p95_ms": 8.1899,
+      "p99_ms": 10.9143,
+      "qps": 231.4,
+      "memory_bytes": {
+        "vectors": 5120000,
+        "index_overhead": 505104,
+        "total": 5625104
+      }
+    },
+    {
+      "dataset": "synthetic_clustered_64c_10000x128",
+      "n": 10000,
+      "dim": 128,
+      "metric": "cosine",
+      "k": 10,
+      "n_queries": 100,
+      "warmup": 20,
+      "build_ms": 8.342,
+      "mean_ms": 0.5349,
+      "median_ms": 0.3526,
+      "p95_ms": 1.5096,
+      "p99_ms": 2.7663,
+      "qps": 1869.42,
+      "memory_bytes": {
+        "vectors": 5120000,
+        "index_overhead": 505104,
+        "total": 5625104
+      }
+    },
+    {
+      "dataset": "synthetic_clustered_64c_100000x128",
+      "n": 100000,
+      "dim": 128,
+      "metric": "euclidean",
+      "k": 10,
+      "n_queries": 100,
+      "warmup": 20,
+      "build_ms": 172.731,
+      "mean_ms": 32.5166,
+      "median_ms": 31.0699,
+      "p95_ms": 42.6175,
+      "p99_ms": 57.1226,
+      "qps": 30.75,
+      "memory_bytes": {
+        "vectors": 51200000,
+        "index_overhead": 7343072,
+        "total": 58543072
+      }
+    },
+    {
+      "dataset": "synthetic_clustered_64c_100000x128",
+      "n": 100000,
+      "dim": 128,
+      "metric": "cosine",
+      "k": 10,
+      "n_queries": 100,
+      "warmup": 20,
+      "build_ms": 113.638,
+      "mean_ms": 8.9934,
+      "median_ms": 8.404,
+      "p95_ms": 13.7297,
+      "p99_ms": 16.3609,
+      "qps": 111.19,
+      "memory_bytes": {
+        "vectors": 51200000,
+        "index_overhead": 7343072,
+        "total": 58543072
+      }
+    }
+  ]
+}
