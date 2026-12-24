@@ -347,3 +347,65 @@ class VectorStore:
                 dict(m) if m is not None else None for m in self._metadata
             ],
         }
+
+    @classmethod
+    def from_snapshot(cls, data: dict[str, Any]) -> VectorStore:
+        """Restore a ``VectorStore`` from raw snapshot buffers with validation."""
+        dim = data["dim"]
+        metric = data["metric"]
+        initial_capacity = data.get("initial_capacity", 1024)
+        size = data["size"]
+
+        if isinstance(size, bool) or not isinstance(size, int) or size < 0:
+            raise ValueError(f"size must be a non-negative integer, got {size!r}")
+
+        vectors = np.asarray(data["vectors"], dtype=np.float32)
+        norms = np.asarray(data["norms"], dtype=np.float32)
+        alive = np.asarray(data["alive"], dtype=bool)
+        ids = list(data["ids"])
+        metadata = list(data["metadata"])
+
+        if vectors.shape != (size, dim):
+            raise ValueError(
+                f"Snapshot vectors shape mismatch: expected ({size}, {dim}), got {vectors.shape}"
+            )
+        if norms.shape != (size,):
+            raise ValueError(
+                f"Snapshot norms shape mismatch: expected ({size},), got {norms.shape}"
+            )
+        if alive.shape != (size,):
+            raise ValueError(
+                f"Snapshot alive mask shape mismatch: expected ({size},), got {alive.shape}"
+            )
+        if len(ids) != size:
+            raise ValueError(f"Snapshot ids length mismatch: expected {size}, got {len(ids)}")
+        if len(metadata) != size:
+            raise ValueError(
+                f"Snapshot metadata length mismatch: expected {size}, got {len(metadata)}"
+            )
+
+        store = cls(dim=dim, metric=metric, initial_capacity=max(initial_capacity, size, 1))
+        meta_copies = [_copy_metadata(m) for m in metadata]
+        id_to_slot: dict[VectorID, int] = {}
+        live_count = 0
+        for slot, vid in enumerate(ids):
+            _validate_vector_id(vid)
+            if alive[slot]:
+                if vid in id_to_slot:
+                    raise ValueError(f"Duplicate live vector ID in snapshot: {vid!r}")
+                id_to_slot[vid] = slot
+                live_count += 1
+            else:
+                meta_copies[slot] = None
+
+        if size > 0:
+            store._vectors[:size] = vectors
+            store._norms[:size] = norms
+            store._alive[:size] = alive
+
+        store._slot_to_id = ids
+        store._metadata = meta_copies
+        store._id_to_slot = id_to_slot
+        store._size = size
+        store._live_count = live_count
+        return store
