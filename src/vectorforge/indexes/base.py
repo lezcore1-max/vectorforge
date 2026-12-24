@@ -32,6 +32,76 @@ class SearchResult:
     metadata: Metadata | None = None
 
 
+def validate_k(k: int) -> None:
+    """Validate that requested Top-K count is a positive integer."""
+    if isinstance(k, bool) or not isinstance(k, int) or k <= 0:
+        raise ValueError(f"k must be a positive integer, got {k!r}")
+
+
+def select_top_k_results(
+    order_keys: np.ndarray,
+    candidate_slots: np.ndarray | None,
+    k: int,
+    get_id: Callable[[int], VectorID],
+    get_metadata: Callable[[int], Metadata | None],
+    public_scores: np.ndarray | None = None,
+) -> list[SearchResult]:
+    """Select up to ``k`` smallest ``order_keys`` with deterministic ``str(id)`` tie-breaking.
+
+    Args:
+        order_keys: 1D ``float32`` array where lower values are better.
+        candidate_slots: Optional 1D integer array mapping position -> storage slot.
+            When ``None``, position ``i`` corresponds directly to slot ``i``.
+        k: Maximum number of results to return (must be ``>= 1``).
+        get_id: Callable returning external ID for a storage slot.
+        get_metadata: Callable returning metadata dict (or ``None``) for a storage slot.
+        public_scores: Optional 1D ``float32`` array of user-facing scores aligned with
+            ``order_keys``. When ``None``, ``sqrt(max(order_key, 0))`` is used (L2).
+    """
+    validate_k(k)
+    n = int(order_keys.shape[0])
+    if n == 0:
+        return []
+
+    def _slot_at(pos: int) -> int:
+        return pos if candidate_slots is None else int(candidate_slots[pos])
+
+    if k >= n:
+        chosen_positions = list(range(n))
+    else:
+        part = np.argpartition(order_keys, k - 1)
+        threshold = order_keys[part[k - 1]]
+        strict = np.flatnonzero(order_keys < threshold)
+        tied = np.flatnonzero(order_keys == threshold)
+        if int(tied.shape[0]) == 1:
+            chosen_positions = part[:k].tolist()
+        else:
+            need = k - int(strict.shape[0])
+            tied_list = tied.tolist()
+            tied_list.sort(key=lambda pos: str(get_id(_slot_at(pos))))
+            chosen_positions = strict.tolist() + tied_list[:need]
+
+    chosen_positions.sort(
+        key=lambda pos: (float(order_keys[pos]), str(get_id(_slot_at(pos))))
+    )
+
+    results: list[SearchResult] = []
+    for pos in chosen_positions:
+        slot = _slot_at(pos)
+        if public_scores is None:
+            score = float(np.sqrt(np.maximum(order_keys[pos], np.float32(0.0))))
+        else:
+            score = float(public_scores[pos])
+        results.append(
+            SearchResult(
+                id=get_id(slot),
+                score=score,
+                metadata=get_metadata(slot),
+            )
+        )
+    return results
+
+
 class BaseIndex(ABC):
     """Abstract interface implemented by all VectorForge indexes."""
 
