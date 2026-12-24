@@ -12,7 +12,7 @@ Every index returns `SearchResult(id, score, metadata)` in **best-first** ranked
 
 ### Tie-Breaking Rule
 
-When two vectors produce equal scores (within exact `float32` equality), break ties deterministically by **ascending external `id` string representation** (or ascending insertion slot internally during exact baseline checks, documented in `DESIGN.md`).
+When two vectors produce equal scores (within exact `float32` equality), break ties deterministically by **ascending external `str(id)` representation**. This rule stays invariant across `compact()` and disk persistence round-trips.
 
 ### Zero-Vector Edge Case (`cosine`)
 
